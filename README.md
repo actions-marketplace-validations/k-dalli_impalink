@@ -20,16 +20,16 @@ Extrait d'un commentaire, après la modification d'un calcul de montant :
 > | `ca_region.csv` | fichier | Critique | via `work.ca_region`, `sas/03_restitutions.sas:32` |
 
 Impalink signale aussi les sorties qui ne sont plus produites, les fichiers modifiés qu'il
-n'a pas analysés et les passages à relire à la main.
+n'a pas analysés, la couverture du dépôt en pourcentage et les points à vérifier.
 
 ## Le rapport et le graphe
 
 En haut du commentaire, « Ouvrir le graphe et le rapport complet » ouvre un rapport HTML dans
 le navigateur. Il a trois onglets :
 
-- **Ce changement** : le graphe de ce qui est touché, la liste complète et ce qui reste à relire ;
+- **Ce changement** : le graphe de ce qui est touché, la liste complète et les points à vérifier ;
 - **Tout le dépôt** : le graphe de tous vos programmes, avec une recherche et l'impact de chaque élément ;
-- **Couverture** : la part des liens qu'Impalink a pu suivre, et chaque endroit à vérifier à la main.
+- **Couverture** : la part des liens qu'Impalink a pu suivre, et chaque point à vérifier.
 
 Vous pouvez télécharger le rapport, l'imprimer ou l'enregistrer en PDF, et exporter la liste
 pour Excel (CSV). C'est un seul fichier, lisible hors ligne, gardé avec l'exécution GitHub
@@ -108,7 +108,7 @@ et la [confidentialité](https://licences.impalink.com/confidentialite).
 
 Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 
-- Suivi incomplet : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD`, `PROC IML`, les
+- Suivi partiel : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD` sans table nommée, `PROC IML`, les
   boucles `%do`, les valeurs passées par macro-variable (`into :`, `call symputx`), le SAS généré à
   l'exécution. Le commentaire les signale dans les fichiers modifiés, ou quand une table touchée y est citée.
 - Deux `libname` vers le même dossier ne sont rapprochés que si les deux sont déclarés dans le dépôt :
@@ -116,7 +116,7 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 - Un `%include` passant par un `filename` ou une macro-variable n'est pas suivi.
 - Le schéma des tables n'est pas connu : une colonne sans préfixe dans une jointure peut
   être rattachée à la mauvaise table.
-- Un changement rattaché à aucune table est listé sous « À vérifier à la main ».
+- Un changement sans table reconnue est listé sous « Points à vérifier ».
 - Runners Linux x64 avec Docker (ceux de GitHub conviennent). Ni macOS, ni Windows, ni ARM.
 - Sur GitHub Enterprise Server, le rapport HTML peut ne pas être joint ; le commentaire reste complet.
 - Les pull requests venant d'un fork n'ont pas le droit de commenter ni accès aux
