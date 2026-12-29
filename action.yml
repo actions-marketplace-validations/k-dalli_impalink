@@ -38,10 +38,19 @@ runs:
         IMPALINK_LICENCE: ${{ inputs.licence }}
         GITHUB_TOKEN: ${{ inputs.token }}
     - name: Joindre le rapport
+      id: rapport
       if: always() && steps.analyse.outputs.rapport != ''
       continue-on-error: true
       uses: actions/upload-artifact@v7
       with:
-        name: impalink-rapport
         path: ${{ steps.analyse.outputs.rapport }}
+        archive: false   # s'ouvre dans le navigateur, sans zip
         overwrite: true
+    - name: Lier le rapport au commentaire
+      if: always() && steps.rapport.outputs.artifact-url != ''
+      continue-on-error: true
+      uses: docker://ghcr.io/k-dalli/impalink:1
+      env:
+        IMPALINK_LIEN_RAPPORT: ${{ steps.rapport.outputs.artifact-url }}
+        IMPALINK_COMMENTER: ${{ inputs.commenter }}
+        GITHUB_TOKEN: ${{ inputs.token }}
