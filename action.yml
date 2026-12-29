@@ -1,4 +1,4 @@
-name: "Impalink, analyse d'impact SAS"
+name: "Impalink, SAS impact analysis"
 description: "Sur chaque pull request, commente les tables et rapports SAS touchés, la raison de chaque lien et la criticité."
 author: "Khadija Dalli"
 branding:
