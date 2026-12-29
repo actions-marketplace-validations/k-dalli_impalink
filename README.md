@@ -3,7 +3,8 @@
 Une pull request modifie un programme SAS. Impalink commente les tables et les rapports
 touchés, la raison de chaque lien (fichier et ligne) et leur criticité.
 
-L'analyse tourne sur le runner de votre dépôt. **Votre code n'est envoyé nulle part.**
+L'analyse tourne sur le runner de votre dépôt. **Votre code n'est envoyé nulle part**,
+sauf si vous allumez vous-même l'aide par IA, éteinte par défaut.
 
 ## Ce que vous verrez
 
@@ -46,7 +47,7 @@ Ajoutez `.github/workflows/impalink.yml` :
 name: Impalink, analyse d'impact SAS
 on:
   pull_request:
-    paths: ["**/*.sas", "**/*.inc"]
+    paths: ["**/*.sas", "**/*.inc", ".github/workflows/impalink.yml"]
 permissions:
   contents: read
   pull-requests: write
@@ -63,6 +64,12 @@ jobs:
           programmes: "**/*.sas"
 ```
 
+La pull request qui ajoute ce fichier montre déjà un résultat : ce qu'Impalink a lu dans tout
+votre dépôt, la couverture et les tables à changer avec le plus de soin.
+
+Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite](https://licences.impalink.com/essai) :
+30 jours, tout le dépôt, sans carte. Placez-la dans le secret `IMPALINK_LICENCE`.
+
 | Réglage | Défaut | Rôle |
 |---|---|---|
 | `programmes` | `**/*.sas` | Motifs à analyser, séparés par des virgules. Les fichiers inclus par `%include` suivent |
@@ -70,10 +77,27 @@ jobs:
 | `commenter` | `true` | `false` : résumé de l'exécution seulement |
 | `rapport` | `true` | `false` : ne pas joindre le rapport HTML |
 | `licence` | vide | Clé de licence (secret `IMPALINK_LICENCE`), nécessaire au-delà de 25 programmes |
+| `ia` | `non` | Aide par IA : `resume`, `couverture` ou `tout` |
+| `ia-cle` | vide | Votre propre clé d'IA (secret `IMPALINK_IA_CLE`) |
+| `ia-adresse` | vide | Autre fournisseur, au format OpenAI `chat/completions`. Vide : Anthropic |
+| `ia-modele` | vide | Vide : `claude-sonnet-5-6` chez Anthropic. Nécessaire avec `ia-adresse` |
 
 Pour que le blocage empêche la fusion, rendez la vérification obligatoire dans la
 protection de la branche. Dans ce cas, **retirez la ligne `paths`** du workflow : sinon une
 pull request sans fichier SAS attend indéfiniment une vérification qui ne se lance pas.
+
+## L'aide par IA, si vous la voulez
+
+Elle est **éteinte par défaut**. Avec votre propre clé, elle peut écrire un résumé (`ia: resume`) ou
+proposer une explication pour les points à vérifier (`ia: couverture`), ou les deux (`ia: tout`).
+
+- `resume` envoie des noms de tables, de colonnes et de fichiers, et des numéros de ligne.
+- `couverture` envoie aussi une trentaine de lignes de code par point, et quelques lignes d'autres
+  programmes qui citent le même nom.
+
+Tout part directement de votre runner vers le fournisseur que vous choisissez, jamais vers Impalink.
+Vous le payez directement. Vérifiez que votre organisation le permet. Ce que l'IA propose est à
+vérifier et ne change ni la criticité, ni le blocage.
 
 ## La criticité
 
@@ -92,12 +116,13 @@ critique.
 | | Prix |
 |---|---|
 | Dépôt de 25 programmes SAS ou moins | Gratuit |
+| Essai de 30 jours, tout le dépôt, une fois par organisation GitHub | Gratuit, sans carte |
 | Jusqu'à 500 programmes, licence par organisation GitHub | 390 $ US par an, plus les taxes applicables |
 | Plus de 500 programmes | Écrire à licences@impalink.com |
 
 Tous les fichiers `.sas` du dépôt comptent, quel que soit le réglage `programmes`.
-Au-delà de 25 programmes sans licence valide, Impalink **n'analyse rien** : le commentaire
-demande de prendre une licence ou de réduire le nombre de programmes. Il n'y a jamais
+Au-delà de 25 programmes sans licence ni essai valide, Impalink **n'analyse rien** : le commentaire
+propose un essai gratuit, une licence, ou de réduire le nombre de programmes. Il n'y a jamais
 d'analyse partielle. Si `bloquer-si` est actif, la vérification échoue.
 
 **[Acheter une licence](https://licences.impalink.com/acheter)**. La clé arrive par courriel ;
@@ -113,7 +138,7 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
   l'exécution. Le commentaire les signale dans les fichiers modifiés, ou quand une table touchée y est citée.
 - Deux `libname` vers le même dossier ne sont rapprochés que si les deux sont déclarés dans le dépôt :
   Impalink le signale alors.
-- Un `%include` passant par un `filename` ou une macro-variable n'est pas suivi.
+- Un `%include` passant par un `filename`, ou par une macro-variable dont la valeur n'est pas écrite dans le code, n'est pas suivi.
 - Le schéma des tables n'est pas connu : une colonne sans préfixe dans une jointure peut
   être rattachée à la mauvaise table.
 - Un changement sans table reconnue est listé sous « Points à vérifier ».

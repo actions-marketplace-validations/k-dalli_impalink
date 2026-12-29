@@ -1,7 +1,7 @@
 name: Impalink, analyse d'impact SAS
 on:
   pull_request:
-    paths: ["**/*.sas", "**/*.inc"]
+    paths: ["**/*.sas", "**/*.inc", ".github/workflows/impalink.yml"]
 permissions:
   contents: read
   pull-requests: write

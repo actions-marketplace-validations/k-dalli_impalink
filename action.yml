@@ -21,6 +21,18 @@ inputs:
   licence:
     description: "Clé de licence (secret IMPALINK_LICENCE), vérifiée sur le runner, sans appel réseau. Nécessaire au-delà de 25 programmes : https://licences.impalink.com/acheter"
     default: ""
+  ia:
+    description: "Aide par IA, éteinte par défaut. resume : résumé en langage courant (partent des noms et des numéros de ligne). couverture : propose les liens non lus (partent des extraits de votre code). tout : les deux."
+    default: "non"
+  ia-cle:
+    description: "Votre propre clé d'IA (secret). Anthropic par défaut. Les données vont directement chez ce fournisseur, jamais chez Impalink."
+    default: ""
+  ia-adresse:
+    description: "Autre fournisseur, au format OpenAI chat/completions, par exemple https://ia.mon-entreprise.com/v1. Vide : Anthropic."
+    default: ""
+  ia-modele:
+    description: "Modèle à utiliser. Vide : claude-sonnet-5-6 chez Anthropic. Nécessaire avec ia-adresse."
+    default: ""
   token:
     description: "Jeton utilisé pour écrire le commentaire."
     default: ${{ github.token }}
@@ -36,6 +48,10 @@ runs:
         IMPALINK_COMMENTER: ${{ inputs.commenter }}
         IMPALINK_RAPPORT: ${{ inputs.rapport }}
         IMPALINK_LICENCE: ${{ inputs.licence }}
+        IMPALINK_IA: ${{ inputs.ia }}
+        IMPALINK_IA_CLE: ${{ inputs.ia-cle }}
+        IMPALINK_IA_ADRESSE: ${{ inputs.ia-adresse }}
+        IMPALINK_IA_MODELE: ${{ inputs.ia-modele }}
         GITHUB_TOKEN: ${{ inputs.token }}
     - name: Joindre le rapport
       id: rapport
