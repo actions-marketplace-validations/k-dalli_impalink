@@ -24,11 +24,11 @@ n'a pas analysés et les passages à relire à la main.
 
 ## Le rapport et le graphe
 
-Chaque analyse joint à l'exécution GitHub un rapport HTML : le graphe du changement, la liste
-complète et ce qui reste à relire. C'est un seul fichier, lisible hors ligne, à télécharger
-dans la section « Artifacts » de l'exécution. Il contient des noms de tables, de fichiers et des
-numéros de ligne, jamais votre code. Toute personne qui a accès en lecture au dépôt peut le
-télécharger. GitHub l'efface après le délai réglé dans votre dépôt.
+En haut du commentaire, « Ouvrir le graphe et le rapport complet » ouvre un rapport HTML dans
+le navigateur : le graphe du changement, la liste complète et ce qui reste à relire. C'est un
+seul fichier, lisible hors ligne, gardé avec l'exécution GitHub (section « Artifacts »). Il contient des noms de tables, de fichiers et des
+numéros de ligne, jamais votre code. Toute personne qui a accès en lecture au dépôt peut
+l'ouvrir. GitHub l'efface après le délai réglé dans votre dépôt.
 [Voir un exemple](https://impalink.com/exemple-rapport).
 
 ## Installer
