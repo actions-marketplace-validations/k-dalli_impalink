@@ -33,9 +33,44 @@ inputs:
   ia-modele:
     description: "Modèle à utiliser. Vide : claude-sonnet-5-6 chez Anthropic. Nécessaire avec ia-adresse."
     default: ""
+  langue:
+    description: "Langue du commentaire, du rapport et des messages : fr (défaut) ou en."
+    default: ""
   token:
     description: "Jeton utilisé pour écrire le commentaire."
     default: ${{ github.token }}
+
+  # English inputs. When both are set, the English one wins.
+  language:
+    description: "Language of the comment, the report and the logs: fr (default) or en."
+    default: ""
+  programs:
+    description: "Programs to analyze: patterns separated by commas or line breaks. Files included with %include are followed. Default: **/*.sas"
+    default: ""
+  fail-on:
+    description: "Fail the step if an affected item reaches this level: critical, moderate or never (default)."
+    default: ""
+  comment:
+    description: "Publish the pull request comment: true (default) or false. The run summary is always written."
+    default: ""
+  report:
+    description: "Attach an HTML report with the graph to the run: true (default) or false."
+    default: ""
+  license:
+    description: "License key (secret IMPALINK_LICENSE), verified on the runner with no network call. Needed above 25 programs: https://licences.impalink.com/en/buy"
+    default: ""
+  ai:
+    description: "AI help, off by default. summary: plain-language summary (names and line numbers are sent). coverage: suggests links that were not read (excerpts of your code are sent). all: both."
+    default: ""
+  ai-key:
+    description: "Your own AI key (secret). Anthropic by default. Data goes directly to that provider, never to Impalink."
+    default: ""
+  ai-url:
+    description: "Another provider, in the OpenAI chat/completions format, for example https://ai.my-company.com/v1. Empty: Anthropic."
+    default: ""
+  ai-model:
+    description: "Model to use. Empty: claude-sonnet-5-6 at Anthropic. Required with ai-url."
+    default: ""
 
 runs:
   using: composite
@@ -43,15 +78,16 @@ runs:
     - id: analyse
       uses: docker://ghcr.io/k-dalli/impalink:1
       env:
-        IMPALINK_PROGRAMMES: ${{ inputs.programmes }}
-        IMPALINK_BLOQUER_SI: ${{ inputs.bloquer-si }}
-        IMPALINK_COMMENTER: ${{ inputs.commenter }}
-        IMPALINK_RAPPORT: ${{ inputs.rapport }}
-        IMPALINK_LICENCE: ${{ inputs.licence }}
-        IMPALINK_IA: ${{ inputs.ia }}
-        IMPALINK_IA_CLE: ${{ inputs.ia-cle }}
-        IMPALINK_IA_ADRESSE: ${{ inputs.ia-adresse }}
-        IMPALINK_IA_MODELE: ${{ inputs.ia-modele }}
+        IMPALINK_PROGRAMMES: ${{ inputs.programs || inputs.programmes }}
+        IMPALINK_BLOQUER_SI: ${{ inputs.fail-on || inputs.bloquer-si }}
+        IMPALINK_COMMENTER: ${{ inputs.comment || inputs.commenter }}
+        IMPALINK_RAPPORT: ${{ inputs.report || inputs.rapport }}
+        IMPALINK_LICENCE: ${{ inputs.license || inputs.licence }}
+        IMPALINK_IA: ${{ inputs.ai || inputs.ia }}
+        IMPALINK_IA_CLE: ${{ inputs.ai-key || inputs.ia-cle }}
+        IMPALINK_IA_ADRESSE: ${{ inputs.ai-url || inputs.ia-adresse }}
+        IMPALINK_IA_MODELE: ${{ inputs.ai-model || inputs.ia-modele }}
+        IMPALINK_LANGUE: ${{ inputs.language || inputs.langue }}
         GITHUB_TOKEN: ${{ inputs.token }}
     - name: Joindre le rapport
       id: rapport
@@ -68,5 +104,6 @@ runs:
       uses: docker://ghcr.io/k-dalli/impalink:1
       env:
         IMPALINK_LIEN_RAPPORT: ${{ steps.rapport.outputs.artifact-url }}
-        IMPALINK_COMMENTER: ${{ inputs.commenter }}
+        IMPALINK_COMMENTER: ${{ inputs.comment || inputs.commenter }}
+        IMPALINK_LANGUE: ${{ inputs.language || inputs.langue }}
         GITHUB_TOKEN: ${{ inputs.token }}

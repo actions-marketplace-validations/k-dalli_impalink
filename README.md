@@ -1,5 +1,7 @@
 # Impalink : analyse d'impact SAS sur vos pull requests
 
+[English](README.en.md)
+
 Une pull request modifie un programme SAS. Impalink commente les tables et les rapports
 touchés, la raison de chaque lien (fichier et ligne) et leur criticité.
 
@@ -77,6 +79,7 @@ Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite]
 | `commenter` | `true` | `false` : résumé de l'exécution seulement |
 | `rapport` | `true` | `false` : ne pas joindre le rapport HTML |
 | `licence` | vide | Clé de licence (secret `IMPALINK_LICENCE`), nécessaire au-delà de 25 programmes |
+| `langue` | `fr` | `en` : commentaire, rapport et messages en anglais |
 | `ia` | `non` | Aide par IA : `resume`, `couverture` ou `tout` |
 | `ia-cle` | vide | Votre propre clé d'IA (secret `IMPALINK_IA_CLE`) |
 | `ia-adresse` | vide | Autre fournisseur, au format OpenAI `chat/completions`. Vide : Anthropic |

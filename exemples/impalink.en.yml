@@ -1,0 +1,19 @@
+name: Impalink, SAS impact analysis
+on:
+  pull_request:
+    paths: ["**/*.sas", "**/*.inc", ".github/workflows/impalink.yml"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: k-dalli/impalink@v1
+        with:
+          language: en
+          license: ${{ secrets.IMPALINK_LICENSE }}   # needed above 25 programs
+          programs: "**/*.sas"
