@@ -120,6 +120,9 @@ critique.
 | Jusqu'à 500 programmes, licence par organisation GitHub | 390 $ US par an, plus les taxes applicables |
 | Plus de 500 programmes | Écrire à licences@impalink.com |
 
+La licence suit l'organisation GitHub où se trouve le code. Si vous travaillez dans celle de votre
+client, c'est elle qui a besoin de la licence.
+
 Tous les fichiers `.sas` du dépôt comptent, quel que soit le réglage `programmes`.
 Au-delà de 25 programmes sans licence ni essai valide, Impalink **n'analyse rien** : le commentaire
 propose un essai gratuit, une licence, ou de réduire le nombre de programmes. Il n'y a jamais
@@ -133,9 +136,10 @@ et la [confidentialité](https://licences.impalink.com/confidentialite).
 
 Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 
-- Suivi partiel : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD` sans table nommée, `PROC IML`, les
+- À vérifier à la main : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD` sans table nommée, `PROC IML`, les
   boucles `%do`, les valeurs passées par macro-variable (`into :`, `call symputx`), le SAS généré à
-  l'exécution. Le commentaire les signale dans les fichiers modifiés, ou quand une table touchée y est citée.
+  l'exécution. Le commentaire en signale beaucoup, mais pas tous, dans les fichiers
+  modifiés ou quand une table touchée y est citée. Le rapport donne la couverture en pourcentage.
 - Deux `libname` vers le même dossier ne sont rapprochés que si les deux sont déclarés dans le dépôt :
   Impalink le signale alors.
 - Un `%include` passant par un `filename`, ou par une macro-variable dont la valeur n'est pas écrite dans le code, n'est pas suivi.
