@@ -25,8 +25,15 @@ n'a pas analysés et les passages à relire à la main.
 ## Le rapport et le graphe
 
 En haut du commentaire, « Ouvrir le graphe et le rapport complet » ouvre un rapport HTML dans
-le navigateur : le graphe du changement, la liste complète et ce qui reste à relire. C'est un
-seul fichier, lisible hors ligne, gardé avec l'exécution GitHub (section « Artifacts »). Il contient des noms de tables, de fichiers et des
+le navigateur. Il a trois onglets :
+
+- **Ce changement** : le graphe de ce qui est touché, la liste complète et ce qui reste à relire ;
+- **Tout le dépôt** : le graphe de tous vos programmes, avec une recherche et l'impact de chaque élément ;
+- **Couverture** : la part des liens qu'Impalink a pu suivre, et chaque endroit à vérifier à la main.
+
+Vous pouvez télécharger le rapport, l'imprimer ou l'enregistrer en PDF, et exporter la liste
+pour Excel (CSV). C'est un seul fichier, lisible hors ligne, gardé avec l'exécution GitHub
+(section « Artifacts »). Il contient des noms de tables, de colonnes, de macros et de fichiers, et des
 numéros de ligne, jamais votre code. Toute personne qui a accès en lecture au dépôt peut
 l'ouvrir. GitHub l'efface après le délai réglé dans votre dépôt.
 [Voir un exemple](https://impalink.com/exemple-rapport).
