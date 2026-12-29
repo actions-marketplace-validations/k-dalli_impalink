@@ -1,0 +1,123 @@
+# Impalink : analyse d'impact SAS sur vos pull requests
+
+Une pull request modifie un programme SAS. Impalink commente les tables et les rapports
+touchés, la raison de chaque lien (fichier et ligne) et leur criticité.
+
+L'analyse tourne sur le runner de votre dépôt. **Votre code n'est envoyé nulle part.**
+
+## Ce que vous verrez
+
+Extrait d'un commentaire, après la modification d'un calcul de montant :
+
+> **1 table modifiée, 6 éléments touchés ensuite : 3 sorties critiques et 3 tables temporaires.**
+>
+> **Avant de fusionner :** revalidez `dm.export_fidelite`, `dm.reg_tva`, `ca_region.csv`.
+>
+> | Élément | Type | Criticité | Pourquoi ce lien |
+> |---|---|---|---|
+> | `dm.export_fidelite` | sortie métier | Critique | via `work.ventes_enrichies`, `sas/03_restitutions.sas:25` |
+> | `dm.reg_tva` | sortie métier | Critique | via `work.ventes_enrichies`, `sas/03_restitutions.sas:17` |
+> | `ca_region.csv` | fichier | Critique | via `work.ca_region`, `sas/03_restitutions.sas:32` |
+
+Impalink signale aussi les sorties qui ne sont plus produites, les fichiers modifiés qu'il
+n'a pas analysés et les passages à relire à la main.
+
+## Le rapport et le graphe
+
+Chaque analyse joint à l'exécution GitHub un rapport HTML : le graphe du changement, la liste
+complète et ce qui reste à relire. C'est un seul fichier, lisible hors ligne, à télécharger
+dans la section « Artifacts » de l'exécution. Il contient des noms de tables, de fichiers et des
+numéros de ligne, jamais votre code. Toute personne qui a accès en lecture au dépôt peut le
+télécharger. GitHub l'efface après le délai réglé dans votre dépôt.
+[Voir un exemple](https://impalink.com/exemple-rapport).
+
+## Installer
+
+Ajoutez `.github/workflows/impalink.yml` :
+
+```yaml
+name: Impalink, analyse d'impact SAS
+on:
+  pull_request:
+    paths: ["**/*.sas", "**/*.inc"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: k-dalli/impalink@v1
+        with:
+          licence: ${{ secrets.IMPALINK_LICENCE }}   # nécessaire au-delà de 25 programmes
+          programmes: "**/*.sas"
+```
+
+| Réglage | Défaut | Rôle |
+|---|---|---|
+| `programmes` | `**/*.sas` | Motifs à analyser, séparés par des virgules. Les fichiers inclus par `%include` suivent |
+| `bloquer-si` | `jamais` | `critique` ou `modere` : l'étape échoue si ce niveau est touché |
+| `commenter` | `true` | `false` : résumé de l'exécution seulement |
+| `rapport` | `true` | `false` : ne pas joindre le rapport HTML |
+| `licence` | vide | Clé de licence (secret `IMPALINK_LICENCE`), nécessaire au-delà de 25 programmes |
+
+Pour que le blocage empêche la fusion, rendez la vérification obligatoire dans la
+protection de la branche. Dans ce cas, **retirez la ligne `paths`** du workflow : sinon une
+pull request sans fichier SAS attend indéfiniment une vérification qui ne se lance pas.
+
+## La criticité
+
+| Niveau | Quand |
+|---|---|
+| Critique | Sortie métier (ODS, `PROC EXPORT`, noms `reg_*` ou `export_*`), ou table qui alimente au moins 3 sorties métier |
+| Modéré | Table qui alimente 1 ou 2 sorties métier |
+| Faible | Peu ou pas d'aval |
+
+Sans sortie métier en aval, le niveau dépend du nombre de tables touchées (au moins 12 :
+critique ; au moins 4 : modéré). Une table `work.*` qui n'est pas une sortie n'est jamais
+critique.
+
+## Tarifs
+
+| | Prix |
+|---|---|
+| Dépôt de 25 programmes SAS ou moins | Gratuit |
+| Jusqu'à 500 programmes, licence par organisation GitHub | 390 $ US par an, plus les taxes applicables |
+| Plus de 500 programmes | Écrire à licences@impalink.com |
+
+Tous les fichiers `.sas` du dépôt comptent, quel que soit le réglage `programmes`.
+Au-delà de 25 programmes sans licence valide, Impalink **n'analyse rien** : le commentaire
+demande de prendre une licence ou de réduire le nombre de programmes. Il n'y a jamais
+d'analyse partielle. Si `bloquer-si` est actif, la vérification échoue.
+
+**[Acheter une licence](https://licences.impalink.com/acheter)**. La clé arrive par courriel ;
+remboursement complet pendant 14 jours. Voir les [conditions](https://licences.impalink.com/conditions)
+et la [confidentialité](https://licences.impalink.com/confidentialite).
+
+## Limites
+
+Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
+
+- Suivi incomplet : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD`, `PROC IML`, les
+  boucles `%do`, les valeurs passées par macro-variable (`into :`, `call symputx`), le SAS généré à
+  l'exécution. Le commentaire les signale dans les fichiers modifiés, ou quand une table touchée y est citée.
+- Deux `libname` vers le même dossier ne sont rapprochés que si les deux sont déclarés dans le dépôt :
+  Impalink le signale alors.
+- Un `%include` passant par un `filename` ou une macro-variable n'est pas suivi.
+- Le schéma des tables n'est pas connu : une colonne sans préfixe dans une jointure peut
+  être rattachée à la mauvaise table.
+- Un changement rattaché à aucune table est listé sous « À vérifier à la main ».
+- Runners Linux x64 avec Docker (ceux de GitHub conviennent). Ni macOS, ni Windows, ni ARM.
+- Sur GitHub Enterprise Server, le rapport HTML peut ne pas être joint ; le commentaire reste complet.
+- Les pull requests venant d'un fork n'ont pas le droit de commenter ni accès aux
+  secrets : le rapport reste dans le résumé de l'exécution. La licence n'y est donc pas lue :
+  au-delà de 25 programmes, ces pull requests ne sont pas analysées.
+
+## Licence
+
+[Licence d'utilisation d'Impalink](LICENSE) : gratuit jusqu'à 25 programmes par dépôt, payant
+au-delà. Ce dépôt contient l'Action et sa documentation. Le moteur est fourni compilé, dans
+l'image `ghcr.io/k-dalli/impalink` ; son code source n'est pas public.

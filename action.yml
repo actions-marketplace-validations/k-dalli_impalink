@@ -1,0 +1,47 @@
+name: "Impalink, analyse d'impact SAS"
+description: "Sur chaque pull request, commente les tables et rapports SAS touchés, la raison de chaque lien et la criticité."
+author: "Khadija Dalli"
+branding:
+  icon: git-pull-request
+  color: green
+
+inputs:
+  programmes:
+    description: "Motifs des programmes à analyser, séparés par des virgules ou des retours à la ligne. Les fichiers inclus par %include suivent."
+    default: "**/*.sas"
+  bloquer-si:
+    description: "Faire échouer l'étape si un élément touché atteint ce niveau : critique, modere ou jamais."
+    default: "jamais"
+  commenter:
+    description: "Publier le commentaire sur la pull request (true ou false). Le résumé est toujours écrit."
+    default: "true"
+  rapport:
+    description: "Joindre à l'exécution un rapport HTML avec le graphe (true ou false)."
+    default: "true"
+  licence:
+    description: "Clé de licence (secret IMPALINK_LICENCE), vérifiée sur le runner, sans appel réseau. Nécessaire au-delà de 25 programmes : https://licences.impalink.com/acheter"
+    default: ""
+  token:
+    description: "Jeton utilisé pour écrire le commentaire."
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - id: analyse
+      uses: docker://ghcr.io/k-dalli/impalink:1
+      env:
+        IMPALINK_PROGRAMMES: ${{ inputs.programmes }}
+        IMPALINK_BLOQUER_SI: ${{ inputs.bloquer-si }}
+        IMPALINK_COMMENTER: ${{ inputs.commenter }}
+        IMPALINK_RAPPORT: ${{ inputs.rapport }}
+        IMPALINK_LICENCE: ${{ inputs.licence }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+    - name: Joindre le rapport
+      if: always() && steps.analyse.outputs.rapport != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
+      with:
+        name: impalink-rapport
+        path: ${{ steps.analyse.outputs.rapport }}
+        overwrite: true

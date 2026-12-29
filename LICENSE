@@ -1,0 +1,42 @@
+Licence d'utilisation d'Impalink
+© 2026 Khadija Dalli. Tous droits réservés.
+
+1. Objet. Cette licence couvre l'image Docker d'Impalink et les fichiers du dépôt
+   qui la publie (« le Logiciel »). Impalink n'est pas un logiciel libre.
+
+2. Usage gratuit. Vous pouvez utiliser le Logiciel sans frais, y compris en
+   production, sur tout dépôt de code qui contient au plus 25 programmes SAS
+   (fichiers dont le nom finit par « .sas »).
+
+3. Usage payant. Au-delà, il faut une licence valide, liée à une organisation ou
+   à un compte GitHub : https://licences.impalink.com/acheter. Les conditions de
+   vente s'y ajoutent : https://licences.impalink.com/conditions
+
+4. Copies. Vous pouvez télécharger le Logiciel et en garder des copies internes,
+   par exemple dans le registre d'images de votre entreprise, pour l'utiliser
+   selon les articles 2 et 3. Vous pouvez copier et adapter librement les exemples
+   de workflow.
+
+5. Ce qui n'est pas permis, sauf si la loi l'autorise malgré cette clause :
+   revendre ou redistribuer le Logiciel, le décompiler ou en extraire le code
+   source, contourner la vérification de la licence, ou retirer les mentions de
+   droits d'auteur.
+
+6. Garantie. Le Logiciel est fourni tel quel, sans garantie que l'analyse soit
+   complète ou sans erreur. Un lien peut manquer. Il ne remplace ni vos tests ni
+   votre validation.
+
+7. Responsabilité. Dans les limites permises par la loi, la responsabilité totale
+   de Khadija Dalli ne dépasse pas le prix payé pour la licence, hors taxes, et ne
+   couvre pas les pertes indirectes.
+
+8. Fin. Ces droits prennent fin si vous ne respectez pas cette licence.
+
+9. Droit applicable. Les lois du Québec et du Canada qui s'y appliquent.
+
+Composants tiers. L'image contient des logiciels qui gardent leur propre licence,
+notamment Alpine Linux et ses paquets, Python (PSF), Git (GPL version 2) et
+NetworkX (BSD à trois clauses). Rien dans ce texte ne limite les droits que ces
+licences vous donnent.
+
+Contact : licences@impalink.com
