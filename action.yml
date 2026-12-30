@@ -1,5 +1,5 @@
 name: "Impalink, SAS impact analysis"
-description: "Sur chaque pull request, commente les tables et rapports SAS touchés, la raison de chaque lien et la criticité."
+description: "Comments on pull requests that change SAS code: affected tables and reports, why they are affected, and how critical."
 author: "Khadija Dalli"
 branding:
   icon: git-pull-request

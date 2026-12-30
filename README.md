@@ -1,6 +1,13 @@
 # Impalink : analyse d'impact SAS sur vos pull requests
 
-[English](README.en.md)
+**In English.** Impalink comments on every pull request that changes a SAS program: the
+affected tables and reports, the reason for each link and how critical they are. Your code
+stays on your runner, unless you turn on AI help. Free up to 25 SAS programs per repository;
+30-day free trial above that. Set `language: en` to get everything in English.
+**[Read the English documentation and install](README.en.md)**
+
+---
+
 
 Une pull request modifie un programme SAS. Impalink commente les tables et les rapports
 touchés, la raison de chaque lien (fichier et ligne) et leur criticité.
@@ -154,6 +161,12 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 - Les pull requests venant d'un fork n'ont pas le droit de commenter ni accès aux
   secrets : le rapport reste dans le résumé de l'exécution. La licence n'y est donc pas lue :
   au-delà de 25 programmes, ces pull requests ne sont pas analysées.
+
+## Aide
+
+Un bogue, un lien manquant ou une proposition de l'IA erronée ? [Ouvrez une issue](https://github.com/k-dalli/impalink/issues)
+ou écrivez à licences@impalink.com, en français ou en anglais. Les issues sont publiques : n'y
+collez ni votre code, ni les noms de vos tables, ni votre clé de licence.
 
 ## Licence
 

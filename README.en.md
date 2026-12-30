@@ -161,6 +161,12 @@ Impalink reads SAS without running it: **a link may be missing**.
   report stays in the run summary. The license is therefore not read there: above 25 programs,
   these pull requests are not analyzed.
 
+## Help
+
+A bug, a missing link or a wrong AI suggestion? [Open an issue](https://github.com/k-dalli/impalink/issues)
+or write to licences@impalink.com, in English or French. Issues are public: do not paste your
+code, your table names or your license key there.
+
 ## License
 
 [Impalink license agreement](LICENSE) (in French): free up to 25 programs per repository, paid
