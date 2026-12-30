@@ -36,7 +36,7 @@ Licence d'utilisation d'Impalink
 
 Composants tiers. L'image contient des logiciels qui gardent leur propre licence,
 notamment Alpine Linux et ses paquets, Python (PSF), Git (GPL version 2) et
-NetworkX (BSD à trois clauses). Rien dans ce texte ne limite les droits que ces
-licences vous donnent.
+NetworkX et pypdf (BSD à trois clauses). Rien dans ce texte ne limite les droits
+que ces licences vous donnent.
 
 Contact : licences@impalink.com
