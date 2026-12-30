@@ -227,6 +227,6 @@ code, your table names or your license key there.
 
 ## License
 
-[Impalink license agreement](LICENSE) (in French): free up to 25 programs per repository, paid
+[Impalink license agreement](LICENSE.en.txt) (translation; the [French version](LICENSE) prevails): free up to 25 programs per repository, paid
 above that. This repository contains the Action and its documentation. The engine is provided
 compiled, in the image `ghcr.io/k-dalli/impalink`; its source code is not public.

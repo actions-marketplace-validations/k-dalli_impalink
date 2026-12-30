@@ -1,0 +1,44 @@
+Impalink License Agreement
+© 2026 Khadija Dalli. All rights reserved.
+
+1. Purpose. This license covers the Impalink Docker image and the files of the
+   repository that publishes it (the “Software”). Impalink is not free (open
+   source) software.
+
+2. Free use. You may use the Software at no charge, including in production, on
+   any code repository that contains no more than 25 SAS programs (files whose
+   name ends in “.sas”).
+
+3. Paid use. Above that, a valid license is required, tied to a GitHub
+   organization or account: https://licences.impalink.com/buy. The terms of sale
+   also apply: https://licences.impalink.com/terms
+
+4. Copies. You may download the Software and keep internal copies of it, for
+   example in your company's image registry, in order to use it under sections 2
+   and 3. You may freely copy and adapt the workflow examples.
+
+5. What is not permitted, unless the law allows it despite this clause:
+   reselling or redistributing the Software, decompiling it or extracting its
+   source code, circumventing the license check, or removing copyright notices.
+
+6. Warranty. The Software is provided as is, with no warranty that the analysis
+   is complete or error-free. A link may be missing. It does not replace your
+   tests or your validation.
+
+7. Liability. To the extent permitted by law, the total liability of Khadija
+   Dalli does not exceed the price paid for the license, before taxes, and does
+   not cover indirect losses.
+
+8. Termination. These rights end if you do not comply with this license.
+
+9. Governing law. The laws of Quebec and the laws of Canada that apply there.
+
+Third-party components. The image contains software that keeps its own license,
+including Alpine Linux and its packages, Python (PSF), Git (GPL version 2) and
+NetworkX and pypdf (three-clause BSD). Nothing in this text limits the rights
+those licenses give you.
+
+Language. This English text is a translation. If the two texts differ, the French
+version (LICENSE) prevails, unless the law requires otherwise.
+
+Contact: licences@impalink.com
