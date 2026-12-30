@@ -1,0 +1,20 @@
+name: Impalink, impact d'une demande
+on:
+  issues:
+    types: [labeled, edited]
+permissions:
+  contents: read
+  issues: write
+concurrency: impalink-${{ github.event.issue.number }}
+jobs:
+  impact:
+    if: contains(github.event.issue.labels.*.name, 'impalink')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: k-dalli/impalink@v1
+        with:
+          language: fr
+          licence: ${{ secrets.IMPALINK_LICENCE }}   # nécessaire au-delà de 25 programmes
+          ia: demande                                # facultatif, éteint par défaut
+          ia-cle: ${{ secrets.IMPALINK_IA_CLE }}

@@ -79,7 +79,7 @@ Does your repository have more than 25 SAS programs? [Request a free trial key](
 | `comment` | `true` | `false`: run summary only |
 | `report` | `true` | `false`: do not attach the HTML report |
 | `license` | empty | License key (secret `IMPALINK_LICENSE`), needed above 25 programs |
-| `ai` | `no` | AI help: `summary`, `coverage` or `all` |
+| `ai` | `no` | AI help: `summary`, `coverage`, `request` or `all`. Several choices can be separated by commas |
 | `ai-key` | empty | Your own AI key (secret `IMPALINK_AI_KEY`) |
 | `ai-url` | empty | Another provider, in the OpenAI `chat/completions` format. Empty: Anthropic |
 | `ai-model` | empty | Empty: `claude-sonnet-5-6` at Anthropic. Required with `ai-url` |
@@ -91,14 +91,63 @@ To make the check block a merge, require it in the branch protection rules. In t
 **remove the `paths` line** from the workflow: otherwise a pull request with no SAS file
 waits forever for a check that never starts.
 
+## Before coding: describe the change
+
+Open an issue, for example “The VAT rate goes from 20% to 21%”, and give it the `impalink` label
+(create the label once). Impalink answers in a comment: what to change, then everything that would be
+affected, with the graph. Edit the issue and the answer is updated.
+
+- **You write an exact name**, such as `dm.sales` or `dm.sales.amount`: no AI is needed and nothing is
+  sent anywhere.
+- **You write a plain sentence**: with `ai: request` and your own key, the AI suggests the tables and
+  columns to change. A suggestion is kept only if the name exists in your repository and a passage of
+  the request supports it. What is affected next is always computed by Impalink, without AI.
+
+**With a document**, paste its text into the issue, or add the file to the repository (Word,
+PowerPoint, PDF or text; another branch is fine) and paste its link or its path. Up to 3 documents,
+10 MB each and 50,000 characters in total. In a private repository, GitHub does not give Actions the
+files dropped into an issue: the comment then says that the document was not read.
+
+A document also talks about what does not change. With AI, the AI sorts it out. Without AI, all the
+exact names it mentions are used.
+
+Add `.github/workflows/impalink-request.yml`:
+
+```yaml
+name: Impalink, impact of a request
+on:
+  issues:
+    types: [labeled, edited]
+permissions:
+  contents: read
+  issues: write
+concurrency: impalink-${{ github.event.issue.number }}
+jobs:
+  impact:
+    if: contains(github.event.issue.labels.*.name, 'impalink')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: k-dalli/impalink@v1
+        with:
+          license: ${{ secrets.IMPALINK_LICENSE }}   # needed above 25 programs
+          ai: request                                # optional, off by default
+          ai-key: ${{ secrets.IMPALINK_AI_KEY }}
+```
+
+In a public repository, only your team can start this analysis.
+
 ## AI help, if you want it
 
 It is **off by default**. With your own key, it can write a summary (`ai: summary`), suggest
-an explanation for the points to check (`ai: coverage`), or both (`ai: all`).
+an explanation for the points to check (`ai: coverage`), understand a change described in an issue
+(`ai: request`), or do all three (`ai: all`).
 
 - `summary` sends names of tables, columns and files, and line numbers.
 - `coverage` also sends about thirty lines of code per point, and a few lines from other
   programs that mention the same name.
+- `request` sends the text of the issue and of its documents, the names of your tables, columns and
+  files, and the links between them. No line of code is sent.
 
 Everything goes directly from your runner to the provider you choose, never to Impalink. You
 pay that provider directly. Check that your organization allows it. What the AI suggests is
@@ -157,6 +206,10 @@ Impalink reads SAS without running it: **a link may be missing**.
   actions when table names are written in the code. Otherwise, the place is listed under “Points to
   check”. Flows and notebooks (`.flw`, `.sasnb`) are not read.
 - A change with no recognized table is listed under “Points to check”.
+- **Requests written in an issue.** The AI sees names, not the code: a name such as `TX_A` does not
+  tell it “VAT”. A value written in a `%let` is not an item Impalink can point to. Images, scanned
+  documents and Excel files are not read. In a very large repository, the AI chooses from the 1,500
+  most critical names; the comment says so.
 - Linux x64 runners with Docker (GitHub's are fine). No macOS, Windows or ARM.
 - On GitHub Enterprise Server, the HTML report may not be attached; the comment is still
   complete.

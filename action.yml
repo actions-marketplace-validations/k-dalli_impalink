@@ -25,7 +25,7 @@ inputs:
     description: "License key (secret IMPALINK_LICENSE), verified on the runner with no network call. Needed above 25 programs: https://licences.impalink.com/buy"
     default: ""
   ai:
-    description: "AI help, off by default. summary: plain-language summary (names and line numbers are sent). coverage: suggests links that were not read (parts of your code are sent). all: both."
+    description: "AI help, off by default. summary: plain-language summary (names and line numbers are sent). coverage: suggests links that were not read (parts of your code are sent). request: understands a change described in an issue (its text, the text of its documents and the names of your tables and columns are sent, no line of code). all: the three. Several choices can be separated by commas."
     default: ""
   ai-key:
     description: "Your own AI key (secret). Anthropic by default. Data goes directly to that provider, never to Impalink."
@@ -57,7 +57,7 @@ inputs:
     description: "Clé de licence (secret IMPALINK_LICENCE), vérifiée sur le runner, sans appel réseau. Nécessaire au-delà de 25 programmes : https://licences.impalink.com/acheter"
     default: ""
   ia:
-    description: "Aide par IA, éteinte par défaut. resume : résumé en langage courant (partent des noms et des numéros de ligne). couverture : propose les liens non lus (partent des extraits de votre code). tout : les deux."
+    description: "Aide par IA, éteinte par défaut. resume : résumé en langage courant (partent des noms et des numéros de ligne). couverture : propose les liens non lus (partent des extraits de votre code). demande : comprend un changement décrit dans une issue (partent son texte, celui de ses documents et les noms de vos tables et colonnes, aucune ligne de code). tout : les trois. Plusieurs choix possibles, séparés par des virgules."
     default: "non"
   ia-cle:
     description: "Votre propre clé d'IA (secret). Anthropic par défaut. Les données vont directement chez ce fournisseur, jamais chez Impalink."

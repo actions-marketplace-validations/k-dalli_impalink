@@ -81,7 +81,7 @@ Votre dépôt a plus de 25 programmes SAS ? [Demandez une clé d'essai gratuite]
 | `commenter` | `true` | `false` : résumé de l'exécution seulement |
 | `rapport` | `true` | `false` : ne pas joindre le rapport HTML |
 | `licence` | vide | Clé de licence (secret `IMPALINK_LICENCE`), nécessaire au-delà de 25 programmes |
-| `ia` | `non` | Aide par IA : `resume`, `couverture` ou `tout` |
+| `ia` | `non` | Aide par IA : `resume`, `couverture`, `demande` ou `tout`. Plusieurs choix possibles, séparés par des virgules |
 | `ia-cle` | vide | Votre propre clé d'IA (secret `IMPALINK_IA_CLE`) |
 | `ia-adresse` | vide | Autre fournisseur, au format OpenAI `chat/completions`. Vide : Anthropic |
 | `ia-modele` | vide | Vide : `claude-sonnet-5-6` chez Anthropic. Nécessaire avec `ia-adresse` |
@@ -90,14 +90,64 @@ Pour que le blocage empêche la fusion, rendez la vérification obligatoire dans
 protection de la branche. Dans ce cas, **retirez la ligne `paths`** du workflow : sinon une
 pull request sans fichier SAS attend indéfiniment une vérification qui ne se lance pas.
 
+## Avant de coder : décrivez le changement
+
+Ouvrez une issue, par exemple « Le taux de TVA passe de 20 % à 21 % », et donnez-lui l'étiquette
+`impalink` (à créer une fois). Impalink répond en commentaire : ce qui est à modifier, puis tout ce
+qui serait touché, avec le graphe. Modifiez l'issue, et la réponse se met à jour.
+
+- **Vous écrivez un nom exact**, comme `dm.ventes` ou `dm.ventes.montant` : pas besoin d'IA, et rien
+  n'est envoyé.
+- **Vous écrivez une phrase libre** : avec `ia: demande` et votre propre clé, l'IA propose les tables
+  et les colonnes à modifier. Une proposition est gardée seulement si le nom existe dans votre dépôt
+  et si un passage de la demande l'appuie. La suite est toujours calculée par Impalink, sans IA.
+
+**Avec un document**, collez son texte dans l'issue, ou ajoutez le fichier au dépôt (Word, PowerPoint,
+PDF ou texte ; une autre branche convient) et collez son lien ou son chemin. Au plus 3 documents, 10 Mo
+chacun et 50 000 caractères en tout. Dans un dépôt privé, GitHub ne donne pas aux Actions les fichiers
+glissés dans une issue : le commentaire dit alors que le document n'a pas été lu.
+
+Un document parle aussi de ce qui ne change pas. Avec l'IA, c'est elle qui trie. Sans IA, tous les noms
+exacts qu'il cite sont pris.
+
+Ajoutez `.github/workflows/impalink-demande.yml` :
+
+```yaml
+name: Impalink, impact d'une demande
+on:
+  issues:
+    types: [labeled, edited]
+permissions:
+  contents: read
+  issues: write
+concurrency: impalink-${{ github.event.issue.number }}
+jobs:
+  impact:
+    if: contains(github.event.issue.labels.*.name, 'impalink')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: k-dalli/impalink@v1
+        with:
+          language: fr
+          licence: ${{ secrets.IMPALINK_LICENCE }}   # nécessaire au-delà de 25 programmes
+          ia: demande                                # facultatif, éteint par défaut
+          ia-cle: ${{ secrets.IMPALINK_IA_CLE }}
+```
+
+Dans un dépôt public, seule votre équipe peut lancer cette analyse.
+
 ## L'aide par IA, si vous la voulez
 
-Elle est **éteinte par défaut**. Avec votre propre clé, elle peut écrire un résumé (`ia: resume`) ou
-proposer une explication pour les points à vérifier (`ia: couverture`), ou les deux (`ia: tout`).
+Elle est **éteinte par défaut**. Avec votre propre clé, elle peut écrire un résumé (`ia: resume`),
+proposer une explication pour les points à vérifier (`ia: couverture`), comprendre un changement décrit
+dans une issue (`ia: demande`), ou faire les trois (`ia: tout`).
 
 - `resume` envoie des noms de tables, de colonnes et de fichiers, et des numéros de ligne.
 - `couverture` envoie aussi une trentaine de lignes de code par point, et quelques lignes d'autres
   programmes qui citent le même nom.
+- `demande` envoie le texte de l'issue et de ses documents, les noms de vos tables, colonnes et
+  fichiers, et les liens entre eux. Aucune ligne de code ne part.
 
 Tout part directement de votre runner vers le fournisseur que vous choisissez, jamais vers Impalink.
 Vous le payez directement. Vérifiez que votre organisation le permet. Ce que l'IA propose est à
@@ -157,6 +207,10 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
   quand le nom des tables est écrit dans le code. Sinon, l'endroit est listé sous « Points à
   vérifier ». Les flux et les notebooks (`.flw`, `.sasnb`) ne sont pas lus.
 - Un changement sans table reconnue est listé sous « Points à vérifier ».
+- **Demandes écrites dans une issue.** L'IA voit les noms, pas le code : un nom comme `TX_A` ne lui dit
+  pas « TVA ». Une valeur écrite dans un `%let` n'est pas un élément qu'Impalink peut désigner. Les
+  images, les documents numérisés et les fichiers Excel ne sont pas lus. Dans un très grand dépôt,
+  l'IA choisit parmi les 1 500 noms les plus critiques ; le commentaire le dit.
 - Runners Linux x64 avec Docker (ceux de GitHub conviennent). Ni macOS, ni Windows, ni ARM.
 - Sur GitHub Enterprise Server, le rapport HTML peut ne pas être joint ; le commentaire reste complet.
 - **Pull requests venant d'un fork.** Un fork est une copie de votre dépôt dans un autre compte
