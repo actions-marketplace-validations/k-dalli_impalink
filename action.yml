@@ -6,6 +6,41 @@ branding:
   color: green
 
 inputs:
+  language:
+    description: "Language of the comment, the report and the logs: en (default) or fr."
+    default: ""
+  programs:
+    description: "Programs to analyze: patterns separated by commas or line breaks. Files included with %include are followed. Default: **/*.sas"
+    default: ""
+  fail-on:
+    description: "Fail the step if an affected item reaches this level: critical, moderate or never (default)."
+    default: ""
+  comment:
+    description: "Publish the pull request comment: true (default) or false. The run summary is always written."
+    default: ""
+  report:
+    description: "Attach an HTML report with the graph to the run: true (default) or false."
+    default: ""
+  license:
+    description: "License key (secret IMPALINK_LICENSE), verified on the runner with no network call. Needed above 25 programs: https://licences.impalink.com/buy"
+    default: ""
+  ai:
+    description: "AI help, off by default. summary: plain-language summary (names and line numbers are sent). coverage: suggests links that were not read (excerpts of your code are sent). all: both."
+    default: ""
+  ai-key:
+    description: "Your own AI key (secret). Anthropic by default. Data goes directly to that provider, never to Impalink."
+    default: ""
+  ai-url:
+    description: "Another provider, in the OpenAI chat/completions format, for example https://ai.my-company.com/v1. Empty: Anthropic."
+    default: ""
+  ai-model:
+    description: "Model to use. Empty: claude-sonnet-5-6 at Anthropic. Required with ai-url."
+    default: ""
+  token:
+    description: "Token used to write the comment."
+    default: ${{ github.token }}
+
+  # Mêmes réglages, noms français. Si les deux sont remplis, l'anglais l'emporte.
   programmes:
     description: "Motifs des programmes à analyser, séparés par des virgules ou des retours à la ligne. Les fichiers inclus par %include suivent."
     default: "**/*.sas"
@@ -34,42 +69,7 @@ inputs:
     description: "Modèle à utiliser. Vide : claude-sonnet-5-6 chez Anthropic. Nécessaire avec ia-adresse."
     default: ""
   langue:
-    description: "Langue du commentaire, du rapport et des messages : fr (défaut) ou en."
-    default: ""
-  token:
-    description: "Jeton utilisé pour écrire le commentaire."
-    default: ${{ github.token }}
-
-  # English inputs. When both are set, the English one wins.
-  language:
-    description: "Language of the comment, the report and the logs: fr (default) or en."
-    default: ""
-  programs:
-    description: "Programs to analyze: patterns separated by commas or line breaks. Files included with %include are followed. Default: **/*.sas"
-    default: ""
-  fail-on:
-    description: "Fail the step if an affected item reaches this level: critical, moderate or never (default)."
-    default: ""
-  comment:
-    description: "Publish the pull request comment: true (default) or false. The run summary is always written."
-    default: ""
-  report:
-    description: "Attach an HTML report with the graph to the run: true (default) or false."
-    default: ""
-  license:
-    description: "License key (secret IMPALINK_LICENSE), verified on the runner with no network call. Needed above 25 programs: https://licences.impalink.com/en/buy"
-    default: ""
-  ai:
-    description: "AI help, off by default. summary: plain-language summary (names and line numbers are sent). coverage: suggests links that were not read (excerpts of your code are sent). all: both."
-    default: ""
-  ai-key:
-    description: "Your own AI key (secret). Anthropic by default. Data goes directly to that provider, never to Impalink."
-    default: ""
-  ai-url:
-    description: "Another provider, in the OpenAI chat/completions format, for example https://ai.my-company.com/v1. Empty: Anthropic."
-    default: ""
-  ai-model:
-    description: "Model to use. Empty: claude-sonnet-5-6 at Anthropic. Required with ai-url."
+    description: "Langue du commentaire, du rapport et des messages : en (défaut) ou fr. Identique à language."
     default: ""
 
 runs:
@@ -89,16 +89,16 @@ runs:
         IMPALINK_IA_MODELE: ${{ inputs.ai-model || inputs.ia-modele }}
         IMPALINK_LANGUE: ${{ inputs.language || inputs.langue }}
         GITHUB_TOKEN: ${{ inputs.token }}
-    - name: Joindre le rapport
+    - name: Attach the report
       id: rapport
       if: always() && steps.analyse.outputs.rapport != ''
       continue-on-error: true
       uses: actions/upload-artifact@v7
       with:
         path: ${{ steps.analyse.outputs.rapport }}
-        archive: false   # s'ouvre dans le navigateur, sans zip
+        archive: false   # opens in the browser, no zip
         overwrite: true
-    - name: Lier le rapport au commentaire
+    - name: Link the report to the comment
       if: always() && steps.rapport.outputs.artifact-url != ''
       continue-on-error: true
       uses: docker://ghcr.io/k-dalli/impalink:1

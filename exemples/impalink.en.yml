@@ -14,6 +14,5 @@ jobs:
           fetch-depth: 0
       - uses: k-dalli/impalink@v1
         with:
-          language: en
           license: ${{ secrets.IMPALINK_LICENSE }}   # needed above 25 programs
           programs: "**/*.sas"
