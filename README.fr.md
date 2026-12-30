@@ -153,6 +153,9 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
   code, jusqu'à 500 tours.
 - **Instructions SAS rares.** Impalink suit les plus courantes, dont `rename`, `PROC IML` et
   `PROC REPORT`. Une instruction rare peut lui échapper, parfois sans avertissement.
+- **SAS Viya.** Impalink suit `PROC CASUTIL`, `PROC FEDSQL`, `PROC DS2` et les actions CAS courantes
+  quand le nom des tables est écrit dans le code. Sinon, l'endroit est listé sous « Points à
+  vérifier ». Les flux et les notebooks (`.flw`, `.sasnb`) ne sont pas lus.
 - Un changement sans table reconnue est listé sous « Points à vérifier ».
 - Runners Linux x64 avec Docker (ceux de GitHub conviennent). Ni macOS, ni Windows, ni ARM.
 - Sur GitHub Enterprise Server, le rapport HTML peut ne pas être joint ; le commentaire reste complet.
