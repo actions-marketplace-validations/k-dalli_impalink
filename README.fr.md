@@ -140,21 +140,28 @@ et la [confidentialité](https://licences.impalink.com/confidentialite).
 
 Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
 
-- À vérifier à la main : `PROC REPORT` sans `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD` sans table nommée, `PROC IML`, les
-  boucles `%do`, les valeurs passées par macro-variable (`into :`, `call symputx`), le SAS généré à
-  l'exécution. Le commentaire en signale beaucoup, mais pas tous, dans les fichiers
-  modifiés ou quand une table touchée y est citée. Le rapport donne la couverture en pourcentage.
-- Deux `libname` vers le même dossier ne sont rapprochés que si les deux sont déclarés dans le dépôt :
-  Impalink le signale alors.
-- Un `%include` passant par un `filename`, ou par une macro-variable dont la valeur n'est pas écrite dans le code, n'est pas suivi.
-- Le schéma des tables n'est pas connu : une colonne sans préfixe dans une jointure peut
-  être rattachée à la mauvaise table.
+- **Noms absents de votre code.** Un nom de table lu dans une table, ou connu seulement quand le
+  programme tourne, ne peut pas être deviné. Le plus souvent, le rapport liste l'endroit sous
+  « Points à vérifier ».
+- **Tables créées hors de votre dépôt.** Impalink ne connaît pas leurs colonnes : dans une jointure,
+  une colonne sans préfixe peut être rattachée à la mauvaise table. Il ne connaît pas non plus leurs
+  bibliothèques : deux `libname` vers le même dossier ne sont rapprochés que si les deux sont dans le
+  dépôt, avec le chemin complet.
+- **Fichiers hors de votre dépôt.** Un fichier appelé par `%include` n'est lu que s'il est dans le
+  dépôt. C'est pareil pour une macro.
+- **Boucles.** Les boucles `%do` sont suivies quand leurs bornes ou leur liste sont écrites dans le
+  code, jusqu'à 500 tours.
+- **Instructions SAS rares.** Impalink suit les plus courantes, dont `rename`, `PROC IML` et
+  `PROC REPORT`. Une instruction rare peut lui échapper, parfois sans avertissement.
 - Un changement sans table reconnue est listé sous « Points à vérifier ».
 - Runners Linux x64 avec Docker (ceux de GitHub conviennent). Ni macOS, ni Windows, ni ARM.
 - Sur GitHub Enterprise Server, le rapport HTML peut ne pas être joint ; le commentaire reste complet.
-- Les pull requests venant d'un fork n'ont pas le droit de commenter ni accès aux
-  secrets : le rapport reste dans le résumé de l'exécution. La licence n'y est donc pas lue :
-  au-delà de 25 programmes, ces pull requests ne sont pas analysées.
+- **Pull requests venant d'un fork.** Un fork est une copie de votre dépôt dans un autre compte
+  GitHub. Ce cas existe seulement quand des personnes proposent des changements depuis leur propre
+  copie, comme dans les projets publics. Si votre équipe travaille directement dans le dépôt, cela ne
+  vous concerne pas. Par sécurité, GitHub n'y laisse pas Impalink commenter ni lire votre licence : le
+  résultat reste dans le résumé de l'exécution, et au-delà de 25 programmes ces demandes ne sont pas
+  analysées.
 
 ## Aide
 

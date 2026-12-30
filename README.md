@@ -10,7 +10,7 @@ unless you turn on AI help yourself; it is off by default.
 
 ## What you will see
 
-Excerpt from a comment, after a filter was added to a stock table:
+Part of a comment, after a filter was added to a stock table:
 
 > **1 table changed, 5 items affected downstream: 3 critical outputs and 2 tables.**
 >
@@ -141,24 +141,27 @@ refund for 14 days. See the [terms](https://licences.impalink.com/terms) and the
 
 Impalink reads SAS without running it: **a link may be missing**.
 
-- To check by hand: `PROC REPORT` without `out=`, `rename`, `PROC DOWNLOAD` / `UPLOAD` without
-  a named table, `PROC IML`, `%do` loops, values passed through macro variables (`into :`,
-  `call symputx`), SAS generated at run time. The comment points out many of them, but not all,
-  in the changed files or when an affected table is mentioned there. The report gives the
-  coverage as a percentage.
-- Two `libname` pointing to the same folder are matched only if both are declared in the
-  repository: Impalink then says so.
-- A `%include` that goes through a `filename`, or through a macro variable whose value is not
-  written in the code, is not followed.
-- The table schema is not known: a column without a prefix in a join may be linked to the
-  wrong table.
+- **Names that are not in your code.** A table name read from a table, or known only when the
+  program runs, cannot be guessed. Most often, the report lists the place under “Points to check”.
+- **Tables created outside your repository.** Impalink does not know their columns: in a join, a
+  column without a prefix may be linked to the wrong table. Their libraries are not known either:
+  two `libname` for the same folder are matched only if both are in the repository, with the full
+  path.
+- **Files outside your repository.** A file called by `%include` is read only if it is in the
+  repository. The same goes for a macro.
+- **Loops.** `%do` loops are followed when their limits or their list are written in the code, up to
+  500 turns.
+- **Rare SAS instructions.** Impalink follows the common ones, including `rename`, `PROC IML` and
+  `PROC REPORT`. A rare one may be missed, sometimes without a warning.
 - A change with no recognized table is listed under “Points to check”.
 - Linux x64 runners with Docker (GitHub's are fine). No macOS, Windows or ARM.
 - On GitHub Enterprise Server, the HTML report may not be attached; the comment is still
   complete.
-- Pull requests from a fork have neither the right to comment nor access to the secrets: the
-  report stays in the run summary. The license is therefore not read there: above 25 programs,
-  these pull requests are not analyzed.
+- **Pull requests from a fork.** A fork is a copy of your repository in another GitHub account. You
+  are concerned only if people propose changes from their own copy, as in public projects. If your
+  team works directly in the repository, you are not. For security, GitHub does not let Impalink
+  comment on these pull requests or read your license: the result stays in the run summary, and
+  above 25 programs they are not analyzed.
 
 ## Help
 
