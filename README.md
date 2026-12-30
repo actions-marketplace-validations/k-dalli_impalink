@@ -2,8 +2,9 @@
 
 **[Lire en français](README.fr.md)**
 
-A pull request changes a SAS program. Impalink comments with the affected tables and
-reports, the reason for each link (file and line) and how critical they are.
+Impalink is a GitHub Action for SAS impact analysis and data lineage. When a pull request
+changes a SAS program, it comments with the affected tables and reports, the reason for each
+link (file and line) and how critical they are.
 
 The analysis runs on your repository's runner. **Your code is not sent anywhere**,
 unless you turn on AI help yourself; it is off by default.
