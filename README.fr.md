@@ -26,6 +26,10 @@ Extrait d'un commentaire, après la modification d'un calcul de montant :
 Impalink signale aussi les sorties qui ne sont plus produites, les fichiers modifiés qu'il
 n'a pas analysés, la couverture du dépôt en pourcentage et les points à vérifier.
 
+Quand une macro commune ou un fichier de réglages change, beaucoup de programmes peuvent être
+touchés. Le commentaire le dit alors et regroupe les tables temporaires par programme ; le rapport liste
+toujours chaque table.
+
 ## Le rapport et le graphe
 
 En haut du commentaire, « Ouvrir le graphe et le rapport complet » ouvre un rapport HTML dans
@@ -33,7 +37,8 @@ le navigateur. Il a trois onglets :
 
 - **Ce changement** : le graphe de ce qui est touché, la liste complète et les points à vérifier ;
 - **Tout le dépôt** : le graphe de tous vos programmes, avec une recherche et l'impact de chaque élément ;
-- **Couverture** : la part des liens qu'Impalink a pu suivre, et chaque point à vérifier.
+- **Couverture** : la part des endroits de votre code reliant des tables qu'Impalink a pu suivre, et
+  chaque point à vérifier. Un endroit compte une fois, même s'il relie beaucoup de tables.
 
 Vous pouvez télécharger le rapport, l'imprimer ou l'enregistrer en PDF, et exporter la liste
 pour Excel (CSV). C'est un seul fichier, lisible hors ligne, gardé avec l'exécution GitHub
@@ -199,7 +204,8 @@ Impalink lit le SAS sans l'exécuter : **un lien peut manquer**.
   bibliothèques : deux `libname` vers le même dossier ne sont rapprochés que si les deux sont dans le
   dépôt, avec le chemin complet.
 - **Fichiers hors de votre dépôt.** Un fichier appelé par `%include` n'est lu que s'il est dans le
-  dépôt. C'est pareil pour une macro.
+  dépôt. C'est pareil pour une macro. Un programme que votre code écrit lui-même en tournant n'est
+  pas lu.
 - **Boucles.** Les boucles `%do` sont suivies quand leurs bornes ou leur liste sont écrites dans le
   code, jusqu'à 500 tours.
 - **Instructions SAS rares.** Impalink suit les plus courantes, dont `rename`, `PROC IML` et

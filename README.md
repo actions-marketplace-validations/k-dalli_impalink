@@ -26,13 +26,17 @@ Part of a comment, after a filter was added to a stock table:
 Impalink also points out the outputs that are no longer produced, the changed files it did
 not analyze, the repository coverage as a percentage and the points to check.
 
+When a shared macro or a settings file changes, many programs may be affected. The comment then
+says so and groups the temporary tables by program; the report still lists every table.
+
 ## The report and the graph
 
 At the top of the comment, a link opens an HTML report in the browser. It has three tabs:
 
 - **This change**: the graph of what is affected, the full list and the points to check;
 - **Whole repository**: the graph of all your programs, with a search and the impact of each item;
-- **Coverage**: the share of links Impalink was able to trace, and each point to check.
+- **Coverage**: the share of the places in your code linking tables that Impalink was able to trace,
+  and each point to check. A place counts once, even if it links many tables.
 
 You can download the report, print it or save it as a PDF, and export the list for Excel
 (CSV). It is a single file, readable offline, kept with the GitHub run (“Artifacts”
@@ -198,7 +202,8 @@ Impalink reads SAS without running it: **a link may be missing**.
   two `libname` for the same folder are matched only if both are in the repository, with the full
   path.
 - **Files outside your repository.** A file called by `%include` is read only if it is in the
-  repository. The same goes for a macro.
+  repository. The same goes for a macro. A program that your code writes itself while running is not
+  read.
 - **Loops.** `%do` loops are followed when their limits or their list are written in the code, up to
   500 turns.
 - **Rare SAS instructions.** Impalink follows the common ones, including `rename`, `PROC IML` and
